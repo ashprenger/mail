@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Thread-safe list of callbacks with RAII subscriptions (internal).
 //

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // String and date helpers shared by the message module and the protocol clients (internal).
 //

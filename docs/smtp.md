@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # Asynchronous SMTP client library
 
 A C++20 client for sending e-mail over SMTP ([RFC 5321](https://www.rfc-editor.org/rfc/rfc5321), message format
@@ -305,3 +307,7 @@ tests/tools/run_smtp_local.sh              # starts the fake server, runs smtp-l
 * Not implemented: `VRFY`, `EXPN`, `BINARYMIME`, SCRAM with channel binding (`-PLUS`), SASLprep of passwords (ASCII passwords are
   not affected), IDNA2008 normalisation of domains (give them in the usual lower-case form).
 * Not checked against a real server yet in this environment (the outgoing SMTP ports are closed): only the local fake server.
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

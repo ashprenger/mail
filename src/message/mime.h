@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // MIME for both clients (internal): Base64, Quoted-Printable, the encoded words of the headers (RFC 2047), the
 // parameters with a character set (RFC 2231) and the conversion of a character set to UTF-8.

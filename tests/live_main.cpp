@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 #include <cstdlib>
 #include <cstring>
 #include <iostream>

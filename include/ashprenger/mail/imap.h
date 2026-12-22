@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Everything the user needs of the IMAP client
 #ifndef ASHPRENGER_MAIL_IMAP_H
 #define ASHPRENGER_MAIL_IMAP_H

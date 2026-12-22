@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Internal helpers shared by the parts of the IMAP command builder (not installed).
 //

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 """A small SMTP server for testing the SMTP client without a real mail account.
 
   fake_smtp_server.py CERT KEY OUT_DIR [TLS_PORT STARTTLS_PORT]

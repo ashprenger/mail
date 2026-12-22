@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The connection of the user: everything is done by the session inside
 //

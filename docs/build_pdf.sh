@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 # Builds the PDF guides for the users from their HTML sources (docs/user/*.html + style.css) with headless Chrome.
 #   docs/build_pdf.sh            the guides of the mail clients
 #   docs/build_pdf.sh --system   also the documents of the System library (../system/docs/*.md) to

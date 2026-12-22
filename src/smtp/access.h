@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // What the library does with the inner state of the public objects. Every public class that needs it has this
 // struct as its friend. The user never sees it.

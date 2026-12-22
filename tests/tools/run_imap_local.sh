@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 # Runs the IMAP test against the local server tests/tools/fake_imap_server.py.
 #   tests/tools/run_imap_local.sh [path of the program "mail"] [filter]
 set -e

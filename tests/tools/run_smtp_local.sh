@@ -1,4 +1,5 @@
 #!/bin/sh
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 # Runs the SMTP test against the local server and checks the messages it has received.
 #   tests/tools/run_smtp_local.sh [path of the program "mail"]
 set -e

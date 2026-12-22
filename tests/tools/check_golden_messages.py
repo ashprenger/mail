@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 """Reads the golden messages of smtp_render_test with the parser of Python and checks what they must contain.
 
   check_golden_messages.py DIR

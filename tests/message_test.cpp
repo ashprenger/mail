@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Tests of the shared message module without a server: parsing of raw MIME into mail::message.
 #include <filesystem>
 #include <fstream>

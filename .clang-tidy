@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 # The checks of CI (run-clang-tidy). The errors are only the checks that find bugs; the style is not checked.
 Checks: >
   -*,

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // The checks of the SMTP client that need no server: the headers that only the library may make (message::header) and
 // the refusal of a password over an unencrypted connection (command::authenticate). Returns 0 if everything has passed.
 

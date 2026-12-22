@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Shared state and helpers of the live IMAP tests (split by groups into tests/live_test_*.cpp)
 
 #ifndef ASHPRENGER_MAIL_LIVE_TEST_SUPPORT_H
@@ -104,6 +106,7 @@ namespace live_imap_test {
 
 
     void add_local_tests(suite& s, state& st);
+    void add_sync_tests(suite& s, state& st);
     void add_session_folder_tests(suite& s, state& st);
     void add_search_fetch_tests(suite& s, state& st);
     void add_mailbox_changes_tests(suite& s, state& st);

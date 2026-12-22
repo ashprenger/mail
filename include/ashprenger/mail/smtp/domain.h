@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Domain API of the SMTP client: sending letters without EHLO/STARTTLS/AUTH/SASL details.
 // The raw protocol layer stays in smtp::command and smtp::connection.

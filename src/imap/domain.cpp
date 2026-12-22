@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Domain API: folders, messages, queries and actions built on top of the raw IMAP commands.
 //

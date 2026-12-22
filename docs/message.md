@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # mail::message - complete documentation
 
 `mail::message` is the shared, protocol-independent message model
@@ -133,3 +135,7 @@ The same operations remain available as methods of `mail::message` for compatibi
 ## 7. Example
 
 See [examples/message.cpp](../examples/message.cpp).
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

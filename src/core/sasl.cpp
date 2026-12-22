@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // SASL payload builders and SCRAM-SHA-256(-PLUS) implementation shared by IMAP and SMTP.
 // Uses OpenSSL HMAC/PBKDF2/SHA-256; no network or protocol state is kept here.

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // IMAP AUTHENTICATE state machine (PLAIN, LOGIN, OAuth 2.0, CRAM-MD5 and SCRAM-SHA-256 with channel binding).
 // The class below performs the SASL exchange with continuation requests (+) from the server.

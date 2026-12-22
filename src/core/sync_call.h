@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Internal helpers of the synchronous Domain wrappers: wait for a callback through std::promise/std::future.
 //

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The log of the library (internal side of ashprenger/mail/core/log.h)
 //

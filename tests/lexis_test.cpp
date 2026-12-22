@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // The tests of the lexer of the IMAP client (src/imap/lexis): the lines of the servers are read as the session reads
 // them (line by line, the literals by their size) and are compared with the expected tree and the parsed result.
 // The examples are from RFC 9051 and RFC 3501 and from the answers of real servers.

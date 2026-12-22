@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The library builds the public objects from the answers of the server and reaches their inner state through
 // this struct: every public class has it as its only friend. The user never sees it.

@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # The common layer of the clients (`mail_core`)
 
 What the IMAP and the SMTP clients share. The public part is in `include/ashprenger/mail/core/`, the rest in `src/core/`
@@ -40,3 +42,7 @@ tokens and the data of AUTHENTICATE are replaced by `<hidden>` before they reach
 
 `mime` and the message classes live in `src/message/` and `include/.../message/`: they are not a part of IMAP or SMTP.
 IMAP uses MIME for headers and bodies; SMTP uses `mail::message` for sending; both use Base64 for authentication. Dependencies: iconv (`Iconv::Iconv`, a part of the C library on Linux).
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

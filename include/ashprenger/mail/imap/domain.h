@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Domain API of the IMAP client: folders, messages, queries and actions instead of IMAP commands.
 // The raw protocol layer stays available in imap::command and the raw object fields.

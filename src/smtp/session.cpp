@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // SMTP session state machine: a serialized queue of commands, one reply reader per command and the TLS upgrade.
 // All socket/timer handlers run on one io_context strand; connection and outbox share this session.

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Everything the user needs of the SMTP client
 #ifndef ASHPRENGER_MAIL_SMTP_H
 #define ASHPRENGER_MAIL_SMTP_H

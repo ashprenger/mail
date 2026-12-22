@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 """Checks the messages that fake_smtp_server.py has saved while the local SMTP live test ran.
 
   verify_smtp_messages.py OUT_DIR

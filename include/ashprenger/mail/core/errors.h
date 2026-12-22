@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The common base of the errors of the clients: every client has its own enum errc, its texts and the name of
 // its category; the category itself is made here.

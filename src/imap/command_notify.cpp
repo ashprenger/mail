@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // NOTIFY (RFC 5465): server-side push notification subscriptions (raw/advanced API).
 //

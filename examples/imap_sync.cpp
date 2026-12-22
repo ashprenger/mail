@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Synchronous IMAP Domain API: the same scenario as imap_async.cpp with blocking calls.
 // Failures are reported as std::system_error.
 

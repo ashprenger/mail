@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Domain model of a mail message: builders, replies/forwards, helpers and MIME conversion entry points.
 // MIME parsing/rendering live in parser.cpp, mime.cpp and render.h; this file contains the user-facing object.

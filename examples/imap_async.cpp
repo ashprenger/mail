@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Asynchronous IMAP Domain API: connect, list the folder tree, search and read a message.
 
 #include <iostream>

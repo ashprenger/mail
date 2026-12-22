@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The version of the library (the same as project(... VERSION) in CMakeLists.txt and CHANGELOG.md)
 //

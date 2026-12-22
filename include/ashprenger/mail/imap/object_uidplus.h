@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // UIDPLUS (RFC 4315): APPENDUID and COPYUID response codes as an object.
 //

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // LISTRIGHTS (RFC 4314): what rights can be granted to an account on a folder.
 //

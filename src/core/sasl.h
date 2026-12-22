@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // SASL for both clients (internal): the texts of the ways of authentication (RFC 4422) that are made on the side of
 // the client. The texts are given without Base64: the protocol encodes them.

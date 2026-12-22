@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // LANGUAGE (RFC 5255): the language tags returned by the LANGUAGE command.
 //

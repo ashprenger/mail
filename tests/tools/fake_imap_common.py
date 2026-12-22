@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 """A small IMAP server for testing the IMAP client without a real mail account.
 
   fake_imap_server.py CERT KEY [TLS_PORT]

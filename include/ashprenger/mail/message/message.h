@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The message that the user sends or reads: the format of a mail message, not a protocol.
 //

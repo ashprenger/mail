@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # ashprenger mail
 
 Asynchronous C++20 e-mail clients on Boost.Asio:
@@ -66,3 +68,7 @@ and `smtp_render_python` (all used by CI).
 ## License
 
 [MIT](LICENSE). The changes are in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

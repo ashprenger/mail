@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // AUTHENTICATE with SASL: the command and the continuations of the chosen mechanism (internal).
 //

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // RAII handle of a callback subscription: the destructor (or reset()) removes the callback.
 //

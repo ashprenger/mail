@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 #include "live_test_support.h"
 
 namespace live_imap_test {

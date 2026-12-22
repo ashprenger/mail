@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // The small framework of the live tests: the tests run one after another, each one reports PASS, FAIL or SKIP.
 
 #ifndef ASHPRENGER_MAIL_TESTS_FRAMEWORK_H

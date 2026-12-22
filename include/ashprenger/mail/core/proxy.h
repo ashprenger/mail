@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The proxy settings of the clients (S8), the same in both. The stream layer of ashprenger does the handshake.
 //

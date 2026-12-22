@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Synchronous SMTP Domain API: the same scenario as smtp_async.cpp with blocking calls.
 
 #include <iostream>

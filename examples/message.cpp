@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Builds a mail::message and shows the helper operations that do not need any protocol.
 
 #include <iostream>

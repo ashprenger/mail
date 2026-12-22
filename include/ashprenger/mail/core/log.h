@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The log of the library. Everything the clients write goes through one place: the user chooses the level and
 // where it goes (the standard output by default). Passwords and tokens never reach the log.

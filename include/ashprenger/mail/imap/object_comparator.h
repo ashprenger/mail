@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // COMPARATOR (RFC 5255, I18NLEVEL=2): the active comparator and the available ones.
 //

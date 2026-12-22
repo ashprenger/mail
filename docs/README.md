@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # ashprenger mail - documentation overview
 
 `ashprenger mail` is a C++20 e-mail library built on Boost.Asio and the adjacent `ashprenger` system library.
@@ -82,3 +84,7 @@ default; disable it only for local test servers. Proxy options are shared throug
 * [docs/core.md](core.md) - shared core: callbacks, errors, objects, log, MIME, SASL.
 * `docs/user/*.pdf` - user guides generated from `docs/user/*.html`.
 * [CHANGELOG.md](../CHANGELOG.md) - history of changes.
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

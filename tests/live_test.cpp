@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // A live test of the IMAP client: it connects to a real server and runs every command, see live_test.h.
 //
 // The mail of the account is not changed: the commands that change something work with copies of one message in
@@ -14,6 +16,7 @@ namespace live_imap_test {
         add_mailbox_changes_tests(s, st);
         add_append_tests(s, st);
         add_extension_tests(s, st);
+        add_sync_tests(s, st);
         add_cleanup_tests(s, st);
     }
 }

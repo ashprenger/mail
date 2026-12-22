@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # Asynchronous IMAP client library
 
 A C++20 client for IMAP4rev2 ([RFC 9051](https://www.rfc-editor.org/rfc/rfc9051)) that also speaks IMAP4rev1
@@ -516,3 +518,7 @@ Tests for extensions the server does not announce (`ACL`, `METADATA`, `SORT`, `T
 * A command time-out is overall (from queueing to the answer) and configurable via `connection::command_timeout`;
   after it expires the connection is closed, so the command and the queued commands get `errc::timeout`.
 * FETCH data of unsolicited updates is not applied to the folder counters.
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

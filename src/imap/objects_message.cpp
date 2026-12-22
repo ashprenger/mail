@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // IMAP result objects: data, JSON and building from the server answers (a domain group).
 //

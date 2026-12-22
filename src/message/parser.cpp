@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The parser of a raw mail message (RFC 5322 + MIME) into mail::message.
 //

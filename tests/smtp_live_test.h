@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 #ifndef ASHPRENGER_MAIL_SMTP_LIVE_TEST_H
 #define ASHPRENGER_MAIL_SMTP_LIVE_TEST_H
 

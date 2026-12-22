@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Asynchronous SMTP Domain API: connect, send a message and quit.
 
 #include <iostream>

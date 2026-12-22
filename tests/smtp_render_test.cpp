@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // Offline test of the text of the SMTP messages: every message is made with a fixed date and fixed boundaries and
 // compared with its "golden" file in tests/golden/smtp. tests/tools/check_golden_messages.py reads the same files with
 // the parser of Python, the other side of the format.

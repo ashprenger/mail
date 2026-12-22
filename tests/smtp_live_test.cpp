@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 // A live test of the SMTP client, see smtp_live_test.h.
 //
 // Every message that is sent goes to the account of the test itself and has the tag "ashprenger-smtp-<time>" in

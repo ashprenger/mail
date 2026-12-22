@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # Examples
 
 Small, self-contained programs that show the two API styles of the library:
@@ -10,3 +12,7 @@ Small, self-contained programs that show the two API styles of the library:
 
 The examples use placeholder server names and credentials. Build them with
 `-DMAIL_BUILD_EXAMPLES=ON` (see the top-level `CMakeLists.txt`).
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

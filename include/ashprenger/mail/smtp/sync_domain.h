@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Synchronous wrapper around the asynchronous SMTP Domain API.
 // Namespaces: smtp::async_domain (callbacks) and smtp::sync_domain (blocking calls).

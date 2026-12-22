@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The TCP/TLS stream of an IMAP connection with optional COMPRESS=DEFLATE (RFC 4978).
 //

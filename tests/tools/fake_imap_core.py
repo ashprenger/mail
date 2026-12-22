@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 from fake_imap_common import *
 
 

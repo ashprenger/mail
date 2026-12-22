@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Raw-DEFLATE (RFC 1951) wrapper for the IMAP COMPRESS=DEFLATE extension (RFC 4978).
 // Inflates incoming compressed bytes into a plain buffer and deflates outgoing writes with Z_SYNC_FLUSH; falls back

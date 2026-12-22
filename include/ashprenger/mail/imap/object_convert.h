@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // CONVERT (RFC 5259): the available conversions and the converted parts.
 //

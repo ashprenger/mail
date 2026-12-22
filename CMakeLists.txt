@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
 cmake_minimum_required(VERSION 3.21)
 # The version is also in include/ashprenger/mail/version.h and CHANGELOG.md
 project(mail VERSION 0.1.0 LANGUAGES CXX)
@@ -157,6 +158,7 @@ if (MAIL_BUILD_TESTS)
             tests/live_test.cpp tests/live_test.h tests/live_test_support.h
             tests/live_test_session_folder.cpp tests/live_test_search_fetch.cpp tests/live_test_mailbox_changes.cpp
             tests/live_test_append.cpp tests/live_test_extensions.cpp tests/live_test_cleanup.cpp tests/live_test_local.cpp
+            tests/live_test_sync.cpp
             tests/smtp_live_test.cpp tests/smtp_live_test.h)
     target_link_libraries(mail PRIVATE imap_client smtp_client)
     mail_warnings(mail)

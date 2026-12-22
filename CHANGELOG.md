@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com> -->
+
 # Changelog
 
 The format follows [Keep a Changelog](https://keepachangelog.com/), the versions follow [Semantic Versioning](https://semver.org/).
@@ -125,3 +127,7 @@ The first version.
 - SMTP: `outbox` - a queue with repetitions (exponential pause), reconnection and a pool of connections; `smtp::temporary()`.
 - SMTP tests: a richer fake server (421, 4xx, lost connections, strange replies, no STARTTLS, unchecked certificate) and the
   golden tests of the message text (CTest).
+
+---
+
+Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Synchronous wrapper around the asynchronous IMAP Domain API.
 // Namespaces: imap::async_domain (callbacks) and imap::sync_domain (blocking calls).

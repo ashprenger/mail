@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // SMTP command implementations: EHLO/STARTTLS/AUTH, envelope and DATA/BDAT sending, RSET/QUIT and error mapping.
 // Each command validates its arguments, sends the protocol lines and parses the server reply into objects.

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Parameters of SELECT / EXAMINE: CONDSTORE, QRESYNC (RFC 7162), ANNOTATE (RFC 5257).
 //

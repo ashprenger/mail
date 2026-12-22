@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Internal helper of the synchronous Domain wrappers: an io_context with a work guard and one worker thread.
 // The worker owns a shared_ptr to the state, so a detach on the worker thread is safe.

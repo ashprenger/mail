@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // The queue of outgoing messages: the connections, the repetitions and the pauses
 //

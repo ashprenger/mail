@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Alexander Shprenger <alexander@shprenger.com>
+
 //
 // Raw MIME/header layer of the message module (Advanced API): parse, serialize, custom headers and transforms.
 // The main user API is the high-level mail::message (builder, replies, attachments, text preview).
