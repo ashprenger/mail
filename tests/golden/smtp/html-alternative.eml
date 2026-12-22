@@ -1,0 +1,20 @@
+Date: Fri, 11 Dec 2026 12:00:00 +0000
+From: "Sender" <sender@example.com>
+To: "Anna" <anna@example.com>
+Subject: Both
+Message-ID: <fixed@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="=_ashprenger_1"
+
+--=_ashprenger_1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Plain
+--=_ashprenger_1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+<p>Html</p>
+--=_ashprenger_1--

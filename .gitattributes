@@ -1,0 +1,2 @@
+# The golden messages are compared byte by byte: their CRLF line ends must stay
+tests/golden/** -text

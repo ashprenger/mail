@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SMTP client - user guide</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="cover">
+<h1>SMTP client</h1>
+<div class="subtitle">User guide: sending e-mail from C++</div>
+</div>
+
+<p>This guide is for programmers who <b>use</b> the SMTP client library to send e-mail. You build a message from ordinary C++ calls, give it
+to the library, and get a result object. You do not need to know how the SMTP protocol or the format of mail messages works: headers,
+attachments and national characters are taken care of.</p>
+
+<div class="toc">
+<div>1. The idea in one minute</div><div>2. Choosing the connection type</div><div>3. Connecting, logging in</div><div>4. Writing a message</div>
+<div>1a. Domain and synchronous API</div><div>5. Sending</div><div>6. The result</div><div>7. Errors</div><div>8. Recipes</div><div>9. Good to know</div>
+</div>
+
+<h2>1. The idea in one minute</h2>
+<ul>
+<li>Everything is <b>asynchronous</b>: a call returns at once, your <i>callback</i> gets the result later. You need an <code>asio::io_context</code> and <code>io.run()</code>.</li>
+<li>The steps: <b>connect &rarr; start &rarr; log in &rarr; send (as many messages as you wish) &rarr; quit</b>.</li>
+<li>You can give all the commands at once; they are done in the order you gave them.</li>
+<li>A message is an <code>smtp::message</code> object that you fill with calls one after another.</li>
+</ul>
+
+<h2>1a. Domain and synchronous API</h2>
+<p>For most programs use the Domain API <code>ashprenger::mail::smtp::async_domain</code>: <code>connect</code> performs
+EHLO, STARTTLS and the strongest SASL authentication, and <code>send</code> takes a <code>mail::message</code>.
+For blocking code use <code>ashprenger::mail::smtp::sync_domain</code>; failures throw <code>std::system_error</code>.</p>
+<pre><code>#include &lt;ashprenger/mail/smtp.h&gt;
+using namespace ashprenger::mail;
+
+smtp::sync_domain::connection conn("smtp.example.com", std::nullopt, {});
+conn.connect("user@example.com", "password");
+auto result = conn.send(mail);
+conn.quit();</code></pre>
+<h2>2. Choosing the connection type</h2>
+<table>
+<tr><th><code>smtp::security</code></th><th>Port</th><th>Meaning</th></tr>
+<tr><td><code>tls</code></td><td>465</td><td>encrypted from the first byte (recommended if the server offers it)</td></tr>
+<tr><td><code>starttls</code></td><td>587</td><td>starts plain and is encrypted at once by <code>start</code>; the library will <b>never</b> go on without encryption if it was asked for</td></tr>
+<tr><td><code>none</code></td><td>25</td><td>not encrypted: the password can be read on the way. Only for a trusted network; the login is refused until you call <code>conn-&gt;allow_insecure_auth(true)</code>.</td></tr>
+</table>
+
+<h2>3. Connecting, logging in</h2>
+<pre><code>#include &lt;ashprenger/mail/smtp.h&gt;
+using namespace ashprenger::mail;
+
+asio::io_context io;
+auto conn = smtp::connection::create(io, "smtp.example.com", std::nullopt, smtp::security::starttls);
+
+conn-&gt;async_connect([&amp;](const smtp::error_code&amp; ec, const std::string&amp; greeting) {
+    if (ec) { std::cerr &lt;&lt; "cannot connect: " &lt;&lt; ec.message() &lt;&lt; "\n"; return; }
+
+    smtp::command::start(conn, "my-computer.example");                      // introduces you, switches encryption on
+    smtp::command::authenticate(conn, smtp::auth_method::plain, "user", "password",
+        smtp::status_lambda_t([](const smtp::error_code&amp; ec, const std::string&amp; text) {
+            if (ec) std::cerr &lt;&lt; "login failed: " &lt;&lt; ec.message() &lt;&lt; " (" &lt;&lt; text &lt;&lt; ")\n";
+        }));
+    // ... send messages here, then:
+    smtp::command::quit(conn);
+});
+io.run();</code></pre>
+<p><code>start</code> without a callback is allowed; to get the answer give a callback as the last parameter.</p>
+<table>
+<tr><th><code>auth_method</code></th><th>When</th></tr>
+<tr><td><code>plain</code></td><td>user name and password (works almost everywhere)</td></tr>
+<tr><td><code>login</code></td><td>user name and password, for older servers</td></tr>
+<tr><td><code>oauth</code></td><td>give the <b>access token</b> instead of the password (Gmail, Outlook)</td></tr>
+</table>
+<div class="tip">Gmail and some other providers need an <b>app password</b> (not your normal password) or OAuth. Server and ports: <code>smtp.gmail.com</code>, 465 (<code>tls</code>) or 587 (<code>starttls</code>).</div>
+<p>The name you give to <code>start</code> is the name of your computer; "localhost" is used when it is empty.
+<code>start</code> returns a <code>server_info</code> object: what the server can do (<code>size_limit()</code>, <code>supports(auth_method::oauth)</code>, <code>has("PIPELINING")</code>, ...).</p>
+
+<h2>4. Writing a message</h2>
+<pre><code>smtp::message mail;
+mail.from("me@example.com", "My Name")
+    .to("anna@example.com", "Anna")
+    .cc("bob@example.com")
+    .bcc("boss@example.com")                       // gets the message, but is not shown in it
+    .reply_to("support@example.com")
+    .subject("Report for May")
+    .text("Hello Anna,\nthe report is attached.")
+    .html("&lt;p&gt;Hello &lt;b&gt;Anna&lt;/b&gt;,&lt;br&gt;the report is attached.&lt;/p&gt;")
+    .attach_file("/home/me/report.pdf")             // the type is taken from the extension
+    .attach("data.bin", "application/octet-stream", bytes);     // data from memory</code></pre>
+<table>
+<tr><th>Call</th><th>Meaning</th></tr>
+<tr><td><code>from(email, name)</code></td><td>the sender (required); the name is optional</td></tr>
+<tr><td><code>to</code>, <code>cc</code>, <code>bcc</code></td><td>recipients (at least one is required); call as many times as you need</td></tr>
+<tr><td><code>reply_to</code></td><td>where the answers should go</td></tr>
+<tr><td><code>subject(text)</code></td><td>the subject; any language</td></tr>
+<tr><td><code>text(...)</code>, <code>html(...)</code></td><td>the plain and the formatted text. With both, the reader's program shows the one it prefers</td></tr>
+<tr><td><code>attach(name, type, data)</code>, <code>attach_file(path)</code></td><td>files</td></tr>
+<tr><td><code>priority(smtp::priority::high / low)</code></td><td>importance mark</td></tr>
+<tr><td><code>header(name, value)</code></td><td>any other header, e.g. <code>List-Unsubscribe</code>. The headers the library makes itself (<code>From</code>, <code>To</code>, <code>Cc</code>, <code>Bcc</code>, <code>Subject</code>, <code>Date</code>, <code>Message-ID</code>, <code>MIME-Version</code>, <code>Content-*</code> ...) and the ones of the servers (<code>Return-Path</code>, <code>Received</code>) are refused: <code>problem()</code> tells which. Use the calls above for them.</td></tr>
+<tr><td><code>message_id(id)</code></td><td>your own identifier (by default the library makes one)</td></tr>
+</table>
+<ul>
+<li>National letters in the subject, the names and the file names are fine; the text is sent as UTF-8.</li>
+<li>E-mail addresses must be written with ASCII letters only (<code>anna@example.com</code>).</li>
+<li>The same address written twice gets one copy.</li>
+<li><code>mail.valid()</code> tells whether the message can be sent; <code>mail.problem()</code> tells what is wrong (no sender, a wrong address, a line break in the subject, a file that cannot be read ...).</li>
+</ul>
+
+<h2>5. Sending</h2>
+<pre><code>smtp::command::send(conn, mail, smtp::object_lambda_t(
+    [](const smtp::error_code&amp; ec, const std::string&amp; text, const std::shared_ptr&lt;smtp::object&gt;&amp; obj) {
+        if (ec) { std::cerr &lt;&lt; "not sent: " &lt;&lt; ec.message() &lt;&lt; " (" &lt;&lt; text &lt;&lt; ")\n"; return; }
+        auto result = std::dynamic_pointer_cast&lt;smtp::send_result&gt;(obj);
+        std::cout &lt;&lt; "accepted for " &lt;&lt; result-&gt;accepted().size() &lt;&lt; " recipient(s)\n";
+    }));</code></pre>
+<p>Three kinds of callback are possible (as in the IMAP client):</p>
+<table>
+<tr><th>Callback</th><th>Parameters</th><th>Use it when</th></tr>
+<tr><td><code>status_lambda_t</code></td><td>(error, text)</td><td>only the success matters</td></tr>
+<tr><td><code>object_lambda_t</code></td><td>(error, text, object)</td><td>you want the result object</td></tr>
+<tr><td><code>json_lambda_t</code></td><td>(error, text, json)</td><td>you want the result as JSON</td></tr>
+</table>
+<p><b>error</b> is empty on success. <b>text</b> is the text of the server, ready to show to a person.</p>
+<p>The message is checked <b>before</b> anything is sent. A wrong message gives <code>invalid_argument</code> and the server is not even asked.</p>
+
+<h2>6. The result</h2>
+<p><code>send_result</code>:</p>
+<table>
+<tr><th>Method</th><th>Meaning</th></tr>
+<tr><td><code>accepted()</code></td><td>addresses the server has taken the message for</td></tr>
+<tr><td><code>rejected()</code></td><td>addresses it has refused: <code>{email, code, reason}</code>, e.g. 550 "no such user"</td></tr>
+<tr><td><code>all_accepted()</code></td><td>nobody was refused</td></tr>
+<tr><td><code>message_id()</code></td><td>the identifier of the message</td></tr>
+<tr><td><code>size()</code></td><td>the size sent, in bytes</td></tr>
+<tr><td><code>server_text()</code></td><td>what the server said (often a queue number)</td></tr>
+</table>
+<div class="note"><b>Accepted is not delivered.</b> It means the server has taken the message and will try to deliver it. If the address does not exist, you may
+get a "bounce" message in your mailbox some time later.</div>
+<p>If <b>some</b> recipients are refused, the command still succeeds: look at <code>rejected()</code>. If <b>all</b> are refused, it fails with <code>no_recipient_accepted</code>.</p>
+
+<h2>7. Errors</h2>
+<p>Compare with the library values: <code>if (ec == smtp::errc::authentication_failed)</code>.</p>
+<table>
+<tr><th>Error</th><th>Meaning</th><th>What to do</th></tr>
+<tr><td><code>authentication_failed</code></td><td>wrong user name, password or token</td><td>ask again; for Gmail use an app password</td></tr>
+<tr><td><code>authentication_required</code></td><td>you tried to send without logging in</td><td>call <code>authenticate</code> first</td></tr>
+<tr><td><code>not_greeted</code></td><td><code>start</code> has not been done</td><td>call <code>start</code> first</td></tr>
+<tr><td><code>encryption_required</code>, <code>insecure_auth_refused</code></td><td>you tried to log in or to send without encryption</td><td>call <code>start</code> (<code>starttls</code>), use <code>security::tls</code>, or, for a trusted network only, <code>conn-&gt;allow_insecure_auth(true)</code></td></tr>
+<tr><td><code>starttls_unsupported</code>, <code>tls_required</code></td><td>the server cannot / wants encryption</td><td>use another port or <code>security::tls</code></td></tr>
+<tr><td><code>auth_method_unsupported</code></td><td>the server does not offer this way to log in</td><td>try another <code>auth_method</code></td></tr>
+<tr><td><code>invalid_argument</code></td><td>the message is wrong; nothing was sent</td><td>read the text, or <code>mail.problem()</code></td></tr>
+<tr><td><code>message_too_big</code></td><td>bigger than the server accepts</td><td>send smaller attachments (<code>info-&gt;size_limit()</code>)</td></tr>
+<tr><td><code>no_recipient_accepted</code></td><td>all addresses refused</td><td>check the addresses</td></tr>
+<tr><td><code>mailbox_unavailable</code>, <code>user_not_local</code>, <code>mailbox_name_invalid</code></td><td>a problem with an address</td><td>check the address</td></tr>
+<tr><td><code>exceeded_storage</code></td><td>the mailbox of the recipient or the server is full</td><td>try later</td></tr>
+<tr><td><code>temporary_failure</code>, <code>service_unavailable</code></td><td>(4xx) a temporary problem</td><td><b>try again later</b></td></tr>
+<tr><td><code>permanent_failure</code>, <code>transaction_failed</code></td><td>(5xx) the server will not accept it</td><td>do not repeat; show the text</td></tr>
+<tr><td><code>boost::asio::error::timed_out</code></td><td>no answer in 30 seconds; the connection is closed</td><td>connect again</td></tr>
+<tr><td><code>boost::asio::error::not_connected</code> ...</td><td>no connection</td><td>connect again</td></tr>
+</table>
+
+<h2>8. Recipes</h2>
+<h3>Send one message and finish</h3>
+<pre><code>connect -&gt; start -&gt; authenticate -&gt; send -&gt; quit        (all the commands can be given at once after connect)</code></pre>
+<h3>Send many messages</h3>
+<p>Call <code>send</code> for each message on the same connection; they go one after another. Reuse the connection instead of connecting for every message.</p>
+<h3>Send with an OAuth token (Gmail, Outlook)</h3>
+<pre><code>smtp::command::authenticate(conn, smtp::auth_method::oauth, "me@example.com", access_token);</code></pre>
+<h3>Send a newsletter with a plain and a nice version</h3>
+<pre><code>mail.text("Short plain text").html("&lt;h1&gt;Nice version&lt;/h1&gt;").header("List-Unsubscribe", "&lt;mailto:stop@example.com&gt;");</code></pre>
+<h3>Show what the server can do</h3>
+<pre><code>smtp::command::start(conn, "", smtp::json_lambda_t([](auto ec, auto text, ashprenger::json::object json) {
+    std::cout &lt;&lt; json.as_string(2) &lt;&lt; "\n";     // {"SERVER_INFO": {...}}
+}));</code></pre>
+<h3>Find out whether the connection is alive</h3>
+<p><code>smtp::command::noop(conn, callback)</code> - an error means you must connect again.</p>
+
+<h2>9. Good to know</h2>
+<ul>
+<li><b>One connection, one thing at a time.</b> The library queues your commands; a message is never mixed with another one.</li>
+<li><b>Keep <code>conn</code> alive</b> while commands are running, and keep <code>io.run()</code> running.</li>
+<li><b>See the dialogue:</b> <code>conn-&gt;debug(true)</code> prints what is sent and received (passwords are hidden).</li>
+<li><b>Waiting time:</b> 30 seconds for an answer (<code>conn-&gt;reply_timeout(...)</code> changes it).</li>
+<li><b>Size:</b> the whole message is built in memory; large attachments make large messages (many servers limit them to 10-35 MB).</li>
+<li><b>Security:</b> the certificate of the server is not checked in this version. Do not keep passwords in the source code.</li>
+<li><b>Reading mail</b> is done with the IMAP client; the two libraries work the same way.</li>
+</ul>
+</body></html>

@@ -1,0 +1,13 @@
+# The checks of CI (run-clang-tidy). The errors are only the checks that find bugs; the style is not checked.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  concurrency-*,
+  performance-*,
+  -performance-enum-size,
+  clang-analyzer-*,
+  -clang-analyzer-optin.*
+WarningsAsErrors: 'bugprone-use-after-move,bugprone-dangling-handle,concurrency-*,clang-analyzer-core.*,clang-analyzer-cplusplus.*'
+HeaderFilterRegex: '.*/(mail|system)/(src|include)/.*'

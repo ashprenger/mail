@@ -1,0 +1,12 @@
+Date: Fri, 11 Dec 2026 12:00:00 +0000
+From: "Sender" <sender@example.com>
+To: "Anna" <anna@example.com>
+Subject: Hello
+Message-ID: <fixed@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Hello!
+The second line.
+.A point at the beginning.

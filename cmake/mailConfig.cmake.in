@@ -1,0 +1,11 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ashprenger)
+find_dependency(Boost)
+find_dependency(OpenSSL)
+find_dependency(Iconv)
+find_dependency(ZLIB)
+
+include("${CMAKE_CURRENT_LIST_DIR}/mailTargets.cmake")
+check_required_components(mail)

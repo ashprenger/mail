@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>IMAP client - user guide</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="cover">
+<h1>IMAP client</h1>
+<div class="subtitle">User guide: reading and organising mail from C++</div>
+</div>
+
+<p>This guide is for programmers who <b>use</b> the IMAP client library in their programs. It explains the objects you get and how to work
+with them. You do not need to know how the IMAP protocol or the library inside work: folders, messages, flags and search criteria are
+ordinary C++ objects and enums.</p>
+
+<div class="toc">
+<div>1. The idea in one minute</div><div>1a. Domain API</div><div>2. Connecting and logging in</div><div>3. The three kinds of callbacks</div><div>4. Folders</div>
+<div>5. Opening a folder</div><div>6. Finding messages</div><div>7. Reading messages</div><div>8. Changing messages</div>
+<div>9. Information about the account</div><div>10. Errors</div><div>11. Recipes</div><div>12. Good to know</div>
+</div>
+
+<h2>1. The idea in one minute</h2>
+<ul>
+<li>Everything is <b>asynchronous</b>. You call a function, it returns at once, and your <i>callback</i> is called later with the result.</li>
+<li>All actions are static functions of <code>imap::command</code>: <code>command::list(...)</code>, <code>command::search(...)</code>, ...</li>
+<li>The result is an <b>object</b> (a list of folders, a list of messages ...). You get a pointer to the base class <code>imap::object</code>
+and cast it to the real type. Most objects behave like ordinary containers: you can loop over them.</li>
+<li>You can give commands one after another without waiting: they run in order. If a command needs another folder than the one that is
+open, the library opens it for you.</li>
+<li>You need an <code>asio::io_context</code> and must call <code>io.run()</code>; callbacks are called from there.</li>
+</ul>
+<table>
+<tr><th>You want to...</th><th>You call</th><th>You get</th></tr>
+<tr><td>see the folders</td><td><code>command::list</code></td><td><code>folder_node</code> (root of the folder tree)</td></tr>
+<tr><td>open a folder</td><td><code>command::select</code> / <code>examine</code></td><td><code>objects::folder</code></td></tr>
+<tr><td>find messages</td><td><code>command::search</code></td><td><code>found</code> (container of UIDs)</td></tr>
+<tr><td>read messages</td><td><code>command::fetch</code></td><td><code>messages</code> (container of <code>message</code>)</td></tr>
+<tr><td>mark, move, delete</td><td><code>store</code>, <code>copy</code>, <code>move</code>, <code>expunge</code></td><td>only the result</td></tr>
+</table>
+
+<h2>1a. Domain API</h2>
+<p>For most programs use the Domain API <code>ashprenger::mail::imap::domain</code>: it hides IMAP commands,
+capability checks, MIME sections and option names. The raw <code>imap::command</code> layer remains available
+for advanced work.</p>
+<pre><code>#include &lt;ashprenger/mail/imap.h&gt;
+using namespace ashprenger::mail;
+namespace dom = imap::domain;
+
+dom::connection_options opts;
+auto conn = dom::create_connection(io, "imap.example.com", std::nullopt, opts);
+dom::connect(conn, "user@example.com", "password", cb);
+
+// tree of folders with status
+dom::list_folders(conn, dom::folder_tree_options{}, cb);
+
+// status without choosing status_item
+dom::refresh_status(conn, "INBOX", cb);
+
+// UID search with page and automatic ESEARCH/PARTIAL
+dom::search_query query;
+query.criteria = imap::search_criteria::without_flag(imap::flag::seen);
+query.page_size = 20;
+dom::search(folder, query, cb);
+
+// fetch, upload, notes, ACL, sort, thread are the domain:: functions, see domain.h</code></pre>
+<p>The callback-based Domain API is also named <code>imap::async_domain</code>. For programs that prefer blocking calls,
+use <code>imap::sync_domain::connection</code>: it hides the async callbacks, returns results directly and throws
+<code>std::system_error</code> on failure.</p>
+<pre><code>#include &lt;ashprenger/mail/imap.h&gt;
+using namespace ashprenger::mail;
+
+imap::sync_domain::connection c("imap.example.com", std::nullopt, {});
+c.connect("user@example.com", "password");
+auto root = c.list_folders();
+auto state = c.refresh_status("INBOX");
+auto inbox = c.open_folder("INBOX");
+imap::domain::search_query query;
+query.criteria = imap::search_criteria::all();
+auto found = c.search(inbox, query);
+auto messages = c.fetch_summary(inbox, imap::domain::message_ref::uid(found.uids.front()));</code></pre>
+<h2>2. Connecting and logging in (Raw API)</h2>
+<pre><code>#include &lt;ashprenger/mail/imap.h&gt;
+using namespace ashprenger::mail;
+
+asio::io_context io;
+auto conn = imap::connection::create(io, "imap.example.com");        // encrypted, port 993
+
+conn->async_connect(imap::status_lambda_t([&](const imap::error_code&amp; ec, const std::string&amp;) {
+    if (ec) { std::cerr &lt;&lt; ec.message() &lt;&lt; "\n"; return; }
+    imap::command::login(conn, "user", "password", imap::status_lambda_t(
+        [&](const imap::error_code&amp; ec, const std::string&amp; text) {
+            if (ec) std::cerr &lt;&lt; "login failed: " &lt;&lt; ec.message() &lt;&lt; " (" &lt;&lt; text &lt;&lt; ")\n";
+            // ... work with the account
+        }));
+}));
+io.run();</code></pre>
+<p>Instead of a password you can log in with an OAuth 2.0 token (Gmail, Outlook):
+<code>imap::command::authenticate_oauth(conn, "user@example.com", access_token, callback);</code></p>
+<div class="note">Keep the <code>conn</code> pointer alive while commands are running. Always finish with <code>imap::command::logout(conn)</code>.</div>
+
+<h2>3. The three kinds of callbacks</h2>
+<p>Every command takes one callback. Choose the form that suits you:</p>
+<table>
+<tr><th>Callback</th><th>Parameters</th><th>Use it when</th></tr>
+<tr><td><code>status_lambda_t</code></td><td>(error, text)</td><td>you only need to know if it worked</td></tr>
+<tr><td><code>object_lambda_t</code></td><td>(error, text, object)</td><td>you need the result as an object (the usual case)</td></tr>
+<tr><td><code>json_lambda_t</code></td><td>(error, text, json)</td><td>you want the result as JSON (to log it or send it on)</td></tr>
+</table>
+<ul>
+<li><b>error</b> is empty on success (<code>if (ec)</code> means failure). <code>ec.message()</code> describes the kind of the problem.</li>
+<li><b>text</b> is what the server has said, ready to show to a person.</li>
+</ul>
+<pre><code>imap::command::list(conn, "*", imap::object_lambda_t(
+    [](const imap::error_code&amp; ec, const std::string&amp; text, const std::shared_ptr&lt;imap::object&gt;&amp; obj) {
+        if (ec) return;
+        auto root = std::dynamic_pointer_cast&lt;imap::folder_node&gt;(obj);
+        for (const auto&amp; folder : *root)
+            std::cout &lt;&lt; folder-&gt;name() &lt;&lt; "\n";
+    }));</code></pre>
+<p>Every object has <code>type()</code> (what it is) and <code>as_json()</code>.</p>
+
+<h2>4. Folders</h2>
+<p><code>command::list(conn, pattern, callback)</code> returns the root <code>folder_node</code> (<code>is_root()</code>). The pattern <code>"*"</code> means all folders, <code>"%"</code> the top level only.
+Iterating over the root gives the top-level folders; every node is also a container of its subfolders, has <code>name()</code>/<code>operator std::string</code> (the full path), <code>parent()</code> and <code>depth()</code>.</p>
+<table>
+<tr><th>Method</th><th>Meaning</th></tr>
+<tr><td><code>name()</code>, <code>str()</code>, <code>operator std::string</code></td><td>the full path, also accepted by the commands (a <code>folder_ref</code>)</td></tr>
+<tr><td><code>separator()</code></td><td>the character between levels, e.g. <code>/</code></td></tr>
+<tr><td><code>selectable()</code></td><td>the folder can be opened (some are only containers)</td></tr>
+<tr><td><code>has_children()</code>, <code>subscribed()</code>, <code>marked()</code></td><td>what the server tells about it</td></tr>
+<tr><td><code>purpose()</code></td><td><code>purpose_t::inbox, sent, drafts, trash, junk, archive, all, flagged, important ...</code> or <code>none</code></td></tr>
+</table>
+<p>Other folder commands: <code>create</code>, <code>remove</code>, <code>rename(conn, name, new_name, cb)</code>, <code>subscribe</code>, <code>unsubscribe</code>.
+The numbers of a folder without opening it: <code>command::status(conn, "INBOX", {status_item::messages, status_item::unseen}, cb)</code> returns
+<code>folder_status</code> with <code>value(status_item::messages)</code> (empty if the server does not tell it).</p>
+
+<h2>5. Opening a folder</h2>
+<p>Before you work with messages open a folder: <code>command::select(conn, "INBOX", cb)</code> (reading and changing) or
+<code>command::examine(...)</code> (read only). The result is an <code>imap::objects::folder</code> - <b>keep it</b>, all message commands take it.</p>
+<pre><code>imap::command::examine(conn, "INBOX", imap::object_lambda_t([&amp;](const auto&amp; ec, const auto&amp;, const auto&amp; obj) {
+    if (ec) return;
+    auto inbox = std::dynamic_pointer_cast&lt;imap::objects::folder&gt;(obj);
+    std::cout &lt;&lt; inbox-&gt;exist() &lt;&lt; " messages, " &lt;&lt; inbox-&gt;unseen() &lt;&lt; " unread\n";
+}));</code></pre>
+<table>
+<tr><th>Method of <code>folder</code></th><th>Meaning</th></tr>
+<tr><td><code>path()</code></td><td>the name of the folder</td></tr>
+<tr><td><code>exist()</code>, <code>recent()</code>, <code>unseen()</code></td><td>the number of messages, new ones, unread ones</td></tr>
+<tr><td><code>uid_validity()</code>, <code>uid_next()</code></td><td>for caches: if <code>uid_validity</code> changes, all UIDs you have stored are void</td></tr>
+<tr><td><code>read_only()</code></td><td>opened with <code>examine</code></td></tr>
+<tr><td><code>flags()</code>, <code>permanent_flags()</code></td><td>the flags and keywords the folder knows</td></tr>
+<tr><td><code>invalid()</code></td><td>the folder was closed; do not use it any more</td></tr>
+</table>
+<p>The counters <b>keep themselves up to date</b>: when new mail arrives or a message is deleted, the numbers change by themselves.
+You can open several folders; commands for a folder that is not the current one open it first, automatically.</p>
+<p><code>command::close(folder)</code> removes the messages marked as deleted and invalidates the folder object.
+<code>command::unselect(folder)</code> leaves the folder without removing anything; the object stays valid.</p>
+
+<h2>6. Finding messages</h2>
+<p><code>command::search(folder, criteria, callback)</code> returns <code>found</code>: a container of message <b>UIDs</b> (numbers that never change).
+Build the criteria from the pieces of <code>imap::search_criteria</code> and join them with <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>:</p>
+<pre><code>using sc = imap::search_criteria;
+auto criteria = sc::without_flag(imap::flag::seen)                 // not read
+             &amp;&amp; (sc::from("anna@example.com") || sc::subject("invoice"))
+             &amp;&amp; !sc::larger(5'000'000);                           // not bigger than 5 MB
+imap::command::search(inbox, criteria, callback);</code></pre>
+<table>
+<tr><th>Pieces</th><th>Meaning</th></tr>
+<tr><td><code>all()</code></td><td>every message</td></tr>
+<tr><td><code>with_flag(f)</code>, <code>without_flag(f)</code></td><td><code>flag::seen, answered, flagged, deleted, draft</code></td></tr>
+<tr><td><code>with_keyword(k)</code>, <code>without_keyword(k)</code></td><td>your own labels</td></tr>
+<tr><td><code>from</code>, <code>to</code>, <code>cc</code>, <code>bcc</code>, <code>subject</code>, <code>body</code>, <code>text</code>, <code>header(field, text)</code></td><td>text in the header or the body (<code>text</code> = both)</td></tr>
+<tr><td><code>received_before/on/since(date)</code></td><td>the day the mail arrived (<code>std::chrono::year_month_day</code>)</td></tr>
+<tr><td><code>sent_before/on/since(date)</code></td><td>the date written in the message</td></tr>
+<tr><td><code>larger(bytes)</code>, <code>smaller(bytes)</code></td><td>the size</td></tr>
+<tr><td><code>uid_range(first, last)</code></td><td>a range of UIDs</td></tr>
+</table>
+<p><b>Sorting and conversations</b> (if the server supports them): <code>command::sort(folder, {{sort_key::date, true}}, criteria, cb)</code> returns <code>found</code> in the
+wanted order (<code>true</code> = newest first); <code>command::thread(folder, thread_algorithm::references, criteria, cb)</code> returns <code>threads</code>:
+a list of <code>thread_item{number, replies}</code> - a conversation is a message and the messages that answer it.</p>
+
+<h2>7. Reading messages</h2>
+<p>Tell the library <i>which</i> messages with a <code>message_set</code>, then call <code>fetch</code>:</p>
+<pre><code>imap::command::fetch(inbox, imap::message_set::uids(*found), {}, imap::object_lambda_t(
+    [](const auto&amp; ec, const auto&amp;, const auto&amp; obj) {
+        if (ec) return;
+        for (const auto&amp; m : *std::dynamic_pointer_cast&lt;imap::messages&gt;(obj)) {
+            std::cout &lt;&lt; m-&gt;uid().value_or(0) &lt;&lt; " "
+                      &lt;&lt; (m-&gt;has_flag(imap::flag::seen) ? " " : "*") &lt;&lt; " "
+                      &lt;&lt; m-&gt;subject().value_or("(no subject)") &lt;&lt; "\n";
+        }
+    }));</code></pre>
+<table>
+<tr><th><code>message_set</code></th><th>Meaning</th></tr>
+<tr><td><code>uid(5)</code>, <code>uid_range(10, 20)</code>, <code>all_uids()</code></td><td>by UID (best)</td></tr>
+<tr><td><code>uids(found_or_any_container)</code></td><td>all the UIDs of a container</td></tr>
+<tr><td><code>sequence(3)</code>, <code>sequence_range(1, 9)</code>, <code>all_sequence()</code></td><td>by position in the folder (changes when messages are deleted)</td></tr>
+<tr><td><code>a | b</code></td><td>both sets (must be of the same kind)</td></tr>
+</table>
+<p>The list of what to fetch can be empty (everything) or contain <code>fetch_item::flags, envelope, size, internal_date, structure</code>.
+A <code>message</code> offers:</p>
+<table>
+<tr><th>Method</th><th>Meaning</th></tr>
+<tr><td><code>uid()</code>, <code>number()</code>, <code>size()</code>, <code>internal_date()</code></td><td>identity, size in bytes, arrival time</td></tr>
+<tr><td><code>has_flag(flag::...)</code>, <code>has_keyword(k)</code>, <code>keywords()</code></td><td>read / answered / flagged / deleted / draft and own labels</td></tr>
+<tr><td><code>subject()</code>, <code>date()</code>, <code>message_id()</code>, <code>in_reply_to()</code></td><td>header fields (optional: may be missing)</td></tr>
+<tr><td><code>from()</code>, <code>to()</code>, <code>cc()</code>, <code>bcc()</code>, <code>reply_to()</code></td><td>lists of <code>mail_address{name, email}</code></td></tr>
+<tr><td><code>attachments()</code></td><td>list of <code>attachment{part, filename, type, size}</code></td></tr>
+</table>
+<div class="note">Fetch <code>fetch_item::body</code> or a <code>fetch_section</code> to load the message text, HTML and attachments. <code>message::content()</code> returns the parsed <code>mail::message</code> with decoded text, HTML and attachments.
+Subjects and names are decoded from RFC 2047 encoded words.</div>
+
+<h2>8. Changing messages</h2>
+<table>
+<tr><th>Action</th><th>Call</th></tr>
+<tr><td>mark as read</td><td><code>command::store(folder, set, store_mode::add, {flag::seen}, {}, cb)</code></td></tr>
+<tr><td>remove a mark</td><td><code>command::store(folder, set, store_mode::remove, {flag::flagged}, {}, cb)</code></td></tr>
+<tr><td>replace all marks</td><td><code>command::store(folder, set, store_mode::replace, {flag::answered}, {}, cb)</code></td></tr>
+<tr><td>own label</td><td><code>command::store(folder, set, store_mode::add, {}, {"project-x"}, cb)</code></td></tr>
+<tr><td>copy / move to a folder</td><td><code>command::copy(folder, set, "Archive", cb)</code> / <code>command::move(...)</code></td></tr>
+<tr><td>delete for good</td><td>mark <code>flag::deleted</code>, then <code>command::expunge(folder, set, cb)</code> (only these messages) or <code>expunge(folder, cb)</code> (all marked)</td></tr>
+</table>
+<div class="tip">Deleting is two steps on purpose: a message marked <code>deleted</code> can still be restored by removing the mark, until you call <code>expunge</code>.</div>
+
+<h2>9. Information about the account</h2>
+<table>
+<tr><th>Call</th><th>Object</th><th>What it tells</th></tr>
+<tr><td><code>capability(conn, cb)</code></td><td><code>capability</code></td><td><code>has("MOVE")</code>, <code>standard()</code>: what the server can do. Also <code>conn-&gt;capability()</code> after connecting.</td></tr>
+<tr><td><code>id(conn, cb)</code></td><td><code>id</code></td><td>name and version of the server, <code>value(id_field::name)</code></td></tr>
+<tr><td><code>namespaces(conn, cb)</code></td><td><code>namespaces</code></td><td><code>personal()</code>, <code>other_users()</code>, <code>shared()</code>: prefixes of folder names</td></tr>
+<tr><td><code>get_quota(conn, "", cb)</code></td><td><code>quota</code></td><td>list of <code>{kind, usage, limit}</code> (storage in KB, number of messages)</td></tr>
+<tr><td><code>my_rights(conn, folder, cb)</code>, <code>get_acl</code></td><td><code>my_rights</code>, <code>acl</code></td><td>what you / others may do in a folder (<code>right::read, write, insert ...</code>)</td></tr>
+<tr><td><code>get_metadata(conn, folder, {"/private/comment"}, cb)</code></td><td><code>metadata</code></td><td>notes saved by you on the server</td></tr>
+<tr><td><code>enable(conn, "UTF8=ACCEPT", cb)</code></td><td><code>enabled</code></td><td>switches an extension on</td></tr>
+</table>
+<p>Not every server supports everything. If a command returns an error such as "the server has refused the command", check <code>capability</code> first.</p>
+
+<h2>10. Errors</h2>
+<p>Compare the error with the library values: <code>if (ec == imap::errc::already_logged_in)</code>.</p>
+<table>
+<tr><th>Error</th><th>Meaning</th><th>What to do</th></tr>
+<tr><td><code>authentication_failed</code></td><td>wrong user name, password or token</td><td>ask the user again</td></tr>
+<tr><td><code>not_logged_in</code>, <code>already_logged_in</code></td><td>command at the wrong time</td><td>log in first / do not log in twice</td></tr>
+<tr><td><code>folder_closed</code></td><td>the folder object was closed</td><td>open the folder again</td></tr>
+<tr><td><code>nonexistent</code>, <code>already_exists</code></td><td>no such folder or message / it exists</td><td>check the name</td></tr>
+<tr><td><code>no_perm</code>, <code>over_quota</code></td><td>not allowed / mailbox full</td><td>tell the user</td></tr>
+<tr><td><code>invalid_argument</code></td><td>nothing was sent: an empty or wrong value (a name with a line break, an empty <code>message_set</code>, no flags ...)</td><td>fix the call</td></tr>
+<tr><td><code>no</code>, <code>bad</code></td><td>the server refused / did not understand</td><td>show the server text</td></tr>
+<tr><td><code>timeout</code></td><td>the command did not finish within the overall timeout</td><td>retry; check the network</td></tr>
+<tr><td><code>boost::asio::error::not_connected</code>, <code>host_not_found</code> ...</td><td>network problems</td><td>reconnect</td></tr>
+</table>
+
+<h2>11. Recipes</h2>
+<h3>Show unread subjects of INBOX</h3>
+<pre><code>examine INBOX -&gt; search(without_flag(seen)) -&gt; fetch(message_set::uids(*found), {fetch_item::envelope}) -&gt; print subject()</code></pre>
+<h3>Mark all messages from one sender as read</h3>
+<pre><code>select INBOX -&gt; search(from("news@example.com") &amp;&amp; without_flag(seen))
+   -&gt; store(inbox, message_set::uids(*found), store_mode::add, {flag::seen}, {}, cb)</code></pre>
+<h3>Move old messages to an archive folder</h3>
+<pre><code>select INBOX -&gt; search(received_before({2025y, std::chrono::January, 1d}))
+   -&gt; move(inbox, message_set::uids(*found), "Archive", cb)</code></pre>
+<h3>Delete messages for good</h3>
+<pre><code>store(inbox, set, store_mode::add, {flag::deleted}, {}, [&amp;](...) { expunge(inbox, set, cb); });</code></pre>
+<h3>Check for new mail now and then</h3>
+<p>Call <code>command::noop(conn)</code> every minute or so: the folder counters (<code>exist()</code>, <code>unseen()</code>) are refreshed by the answer.</p>
+
+<h2>12. Good to know</h2>
+<ul>
+<li><b>UIDs, not numbers.</b> Use UIDs (<code>message_set::uid...</code>) to remember a message. Positions change when anything is deleted. If <code>folder-&gt;uid_validity()</code>
+differs from the value you saved, forget all the saved UIDs of that folder.</li>
+<li><b>One thread.</b> Run <code>io.run()</code> in one thread; callbacks come from it. Do not block inside a callback.</li>
+<li><b>Chain in callbacks.</b> A command often needs the result of the previous one (the folder object, the UIDs): give the next command inside the callback.</li>
+<li><b>Names with national letters.</b> Folder names are given as text; the library takes care of quoting.</li>
+<li><b>Time-out.</b> A command waits at most the overall timeout (10 seconds by default, change it with <code>conn-&gt;command_timeout(...)</code>); on timeout the connection is closed and the command fails with <code>errc::timeout</code>.</li>
+<li><b>Push updates.</b> The selected folder is listened to automatically: the library uses IMAP IDLE invisibly and
+updates the folder (and calls its callbacks) while no command is running. <code>folder-&gt;activate(cb)</code> selects
+the folder on its connection; to return to another folder call <code>otherFolder-&gt;activate(cb)</code>. The NOOP
+keepalive and IDLE refresh are automatic. For notifications of other folders or events, use
+<code>domain::notify(conn, options, callback)</code>; it automatically replaces IDLE while active and returns to it
+when the returned handle is reset/destroyed.</li>
+<li><b>Not included in this version:</b> waiting for new mail without polling (IDLE) and server push notifications (NOTIFY).
+To send mail use the SMTP client.</li>
+<li><b>Security.</b> The certificate of the server is verified by default (<code>verify_certificate = true</code>); pass <code>false</code> only for development and tests. Do not keep passwords in the source code.</li>
+</ul>
+</body></html>
